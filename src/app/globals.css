@@ -26,3 +26,15 @@ body { color: var(--color-ink); background: #fff; -webkit-font-smoothing: antial
 .rise-2 { animation: rise .7s .12s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Story page */
+.story-cue { position: relative; }
+.story-cue::after { content: ""; position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: currentColor; animation: cue 1.6s ease-in-out infinite; }
+@keyframes cue { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.story-static .pane { opacity: 1 !important; position: relative !important; margin-bottom: 1rem; }
+.story-static [data-s="walk"] .sticky { position: static; height: auto; }
+.story-static [data-s="walk"] .sticky > div { height: auto; display: grid; gap: 1rem; background: transparent; }
+.story-static [data-s="walk"] .pane > * { aspect-ratio: 16 / 10; }
