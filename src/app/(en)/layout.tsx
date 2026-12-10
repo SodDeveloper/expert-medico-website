@@ -4,7 +4,7 @@ import "../globals.css";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { LiteChat } from "@/components/livechat";
-import { BASE_PATH, CONTACT_EMAIL, GSC_VERIFICATION, INSTAGRAM_URL, PARENT_COMPANY, SITE_URL, abs } from "@/lib/site";
+import { BASE_PATH, CONTACT_EMAIL, GSC_VERIFICATION, INSTAGRAM_URL, PARENT_COMPANY, SITE_URL, abs, withBase } from "@/lib/site";
 import { products } from "@/content/en";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
@@ -19,6 +19,12 @@ export const metadata: Metadata = {
   robots: isPreview ? { index: false } : { index: true, follow: true },
   openGraph: { type: "website", siteName: "Expert Medico", locale: "en_IN", images: [{ url: abs("/og.png"), width: 1200, height: 630, alt: "Expert Medico" }] },
   twitter: { card: "summary_large_image" },
+  // Send the full page URL as Referer cross-origin, so the Live Chat server can match URL rules
+  // that include a path (e.g. the GitHub Pages preview at /expert-medico-website). The browser default
+  // (strict-origin-when-cross-origin) sends only https://soddeveloper.github.io/.
+  referrer: "no-referrer-when-downgrade",
+  // Explicit icons from public/ so the GitHub Pages base path is applied (Next's file-based icon links dropped it).
+  icons: { icon: [{ url: withBase("/favicon.png"), type: "image/png", sizes: "64x64" }], apple: [{ url: withBase("/apple-touch-icon.png"), sizes: "180x180" }] },
   // Search Console: set GSC_VERIFICATION (lib/site.ts) to add the google-site-verification tag. No analytics on this site.
   ...(GSC_VERIFICATION ? { verification: { google: GSC_VERIFICATION } } : {}),
 };

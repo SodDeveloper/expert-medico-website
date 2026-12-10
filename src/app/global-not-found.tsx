@@ -8,7 +8,7 @@ import { ButtonLink, Container } from "@/components/ui";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
-export const metadata: Metadata = { title: "Page not found | Expert Medico", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Page not found | Expert Medico", robots: { index: false, follow: false }, referrer: "no-referrer-when-downgrade" };
 
 export default function GlobalNotFound() {
   return (
