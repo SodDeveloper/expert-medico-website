@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  /* Expert Medico: logo green-blue plus the teal and navy used on Instagram (Anas, 10 Dec 2026). */
+  --color-teal: #0d9488;
+  --color-teal-dark: #0b7a70;
+  --color-navy: #0f172a;
+  --color-mint: #99f6e4;
+  --color-mist: #f0fdfa;
+  --color-ink: #1e293b;
+  --color-logo-green: #68b890;
+  --color-logo-blue: #4898c8;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { color: var(--color-ink); background: #fff; -webkit-font-smoothing: antialiased; }
+
+.text-gradient { background: linear-gradient(90deg, var(--color-logo-green), var(--color-logo-blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bg-logo-gradient { background: linear-gradient(135deg, var(--color-logo-green), var(--color-logo-blue)); }
+.hero-glow { position: absolute; inset: -20% -10% auto auto; width: 60%; height: 120%; background: radial-gradient(closest-side, rgba(104,184,144,.22), rgba(72,152,200,.14) 55%, transparent); pointer-events: none; }
+.cta-glow { position: absolute; inset: 0; background: radial-gradient(60% 80% at 15% 0%, rgba(13,148,136,.45), transparent 70%), radial-gradient(50% 70% at 100% 100%, rgba(72,152,200,.35), transparent 70%); pointer-events: none; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .7s ease-out both; }
+.rise-2 { animation: rise .7s .12s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }

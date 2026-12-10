@@ -1,0 +1,59 @@
+name: Deploy preview to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Build static export (Pages base path, noindex, leads off)
+        env:
+          PAGES_BASE_PATH: /expert-medico-website
+          NEXT_PUBLIC_SITE_URL: https://soddeveloper.github.io/expert-medico-website
+          # Review preview: forms show the preview-mode panel and send nothing, so no real CRM leads.
+          NEXT_PUBLIC_LEADS_ENABLED: "false"
+        run: npm run build
+      - name: Check for forbidden terms (the Live Chat host odoo.soderp.com is allowed)
+        run: |
+          if grep -rIi --exclude='*.png' --exclude='*.webp' --exclude='*.jpg' --exclude='*.ico' --exclude='*.woff2' "odoo" out \
+               | sed 's#odoo\.soderp\.com##gI' | grep -qi "odoo"; then
+            echo "Forbidden term 'odoo' found outside the Live Chat host URL:";
+            grep -rIil "odoo" out | head -20; exit 1;
+          fi
+          echo "OK"
+      - name: Check the preview is noindex
+        run: grep -q '<meta name="robots" content="noindex' out/index.html
+      - name: Disable Jekyll
+        run: touch out/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

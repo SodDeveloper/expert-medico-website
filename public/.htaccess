@@ -1,0 +1,28 @@
+# Hostinger (LiteSpeed) rules for the static export. Replaces the WordPress .htaccess at cutover only.
+# Redirects from the old WordPress URLs (PLAN.md 9.5).
+RewriteEngine On
+
+# https and apex
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://expertmedico.com/$1 [R=301,L]
+RewriteCond %{HTTP_HOST} ^www\.expertmedico\.com$ [NC]
+RewriteRule ^(.*)$ https://expertmedico.com/$1 [R=301,L]
+
+# Old WordPress URLs
+RewriteRule ^contact-us/?$ /contact/ [R=301,L]
+RewriteRule ^home/?$ / [R=301,L]
+RewriteRule ^(sitemap_index\.xml|wp-sitemap\.xml|post-sitemap\.xml|page-sitemap\.xml|category-sitemap\.xml|author-sitemap\.xml)$ /sitemap.xml [R=301,L]
+RewriteRule ^(hello-world|category|author|feed|comments|wp-json|wp-login\.php|wp-admin|xmlrpc\.php) - [G,L]
+
+# Static export: folders with index.html, then the 404 page
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}/index.html -f
+RewriteRule ^(.*)$ $1/index.html [L]
+ErrorDocument 404 /404.html
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+</IfModule>
