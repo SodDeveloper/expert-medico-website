@@ -10,6 +10,7 @@ import { problems, products, visitFlow, whyChoose } from "@/content/en";
 import { Flag } from "@/components/countries";
 import { Stethoscope, Pill, Building2, FlaskConical, PawPrint, Video } from "lucide-react";
 import { DemoForm } from "@/components/forms";
+import { ToothChart3D } from "@/components/tooth-chart-3d";
 import { COUNTRIES } from "@/lib/site";
 
 /*
@@ -23,10 +24,18 @@ const MEDIA: Record<string, { kind: "video" | "image"; src: string; poster?: str
   "em-pharma": { kind: "image", src: "/story/pharmacy.webp", alt: "A pharmacist hands medicines to a patient at a modern clinic pharmacy" },
   "em-hims": { kind: "image", src: "/images/photos/reception.webp", alt: "A hospital reception desk", pos: "50% 45%" },
   "em-lab": { kind: "image", src: "/images/photos/lab-tablet-ui.webp", alt: "A lab technician holding a tablet that shows the Expert Medico dashboard", pos: "50% 60%" },
-  "em-veterinary": { kind: "image", src: "/images/photos/vet-tablet-ui.webp", alt: "A veterinarian with a golden retriever holding a tablet that shows Expert Medico", pos: "50% 62%" },
+  "em-veterinary": { kind: "image", src: "/images/photos/vet-tablet-vitals.webp", alt: "A veterinarian with a golden retriever holding a tablet that shows Expert Medico", pos: "50% 62%" },
   telemedicine: { kind: "image", src: "/images/photos/telemed-patient.webp", alt: "A patient at home on a video consultation", pos: "50% 40%" },
 };
-const STORY_PRODUCTS = ORDER.map((id) => products.find((p) => p.id === id)!).filter(Boolean);
+// Story-only wording (10 Dec 2026, Ragesh: show a normal clinic and veterinary, not dental as the default).
+// The shared copy in content/en.ts is left as it is, so the classic site does not change.
+const STORY_OVERRIDES: Record<string, { short?: string; points?: string[] }> = {
+  "em-clinic": {
+    short: "Appointments, tokens, consultation, prescriptions and billing for general, multi-specialty and dental clinics and polyclinics.",
+    points: ["Appointments and token queue", "Consultation with vitals, complaints, diagnosis and treatment plans", "Prescriptions, documents and certificates", "Billing with split payments, discounts and refunds", "Dental edition with tooth and periodontal charts"],
+  },
+};
+const STORY_PRODUCTS = ORDER.map((id) => products.find((p) => p.id === id)!).filter(Boolean).map((p) => ({ ...p, ...(STORY_OVERRIDES[p.id] || {}) }));
 
 const COUNTERS = [
   { to: 10, suffix: "x", decimals: 0, label: "Improve productivity and outcomes" },
@@ -48,7 +57,7 @@ const TILE_MEDIA: Record<string, { src: string; pos: string; Icon: typeof Stetho
   "em-pharma": { src: "/story/pharmacy.webp", pos: "50% 40%", Icon: Pill },
   "em-hims": { src: "/images/photos/reception.webp", pos: "50% 50%", Icon: Building2 },
   "em-lab": { src: "/images/photos/lab-tablet-ui.webp", pos: "50% 55%", Icon: FlaskConical },
-  "em-veterinary": { src: "/images/photos/vet-tablet-ui.webp", pos: "50% 62%", Icon: PawPrint },
+  "em-veterinary": { src: "/images/photos/vet-tablet-vitals.webp", pos: "50% 62%", Icon: PawPrint },
   telemedicine: { src: "/images/photos/telemed-doctor.webp", pos: "50% 68%", Icon: Video },
 };
 
@@ -496,14 +505,44 @@ export function StoryExperience() {
           <figure className="screen-main overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-2xl shadow-navy/20" style={{ transformOrigin: "50% 100%" }}>
             <div className="flex gap-1.5 border-b border-navy/10 bg-slate-50 px-3 py-2" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-red-300" /><span className="h-2.5 w-2.5 rounded-full bg-amber-300" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-300" /></div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={withBase("/images/product/clinic-dashboard.webp")} alt="Expert Medico clinic dashboard" className="block w-full" loading="lazy" />
+            <img src={withBase("/story/clinic-dashboard-neutral.webp")} alt="Expert Medico clinic dashboard" className="block w-full" loading="lazy" />
           </figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="float absolute -left-2 top-1/3 hidden w-64 rounded-xl border border-navy/10 bg-white shadow-xl md:block" src={withBase("/images/product/dental-chart-periodontal.webp")} alt="Dental chart" loading="lazy" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="float absolute -right-2 top-1/2 hidden w-64 rounded-xl border border-navy/10 bg-white shadow-xl md:block" src={withBase("/images/product/xray-image-viewer.webp")} alt="X-ray viewer" loading="lazy" />
+          <img className="float absolute -left-2 top-1/3 hidden w-64 rounded-xl border border-navy/10 bg-white shadow-xl md:block" src={withBase("/images/product/vital-masters.webp")} alt="Expert Medico vitals master: blood pressure, pulse, temperature, SpO2 and more" loading="lazy" />
+          <figure className="float absolute -right-6 top-[18%] hidden w-52 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-xl md:block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="block aspect-[4/5] w-full object-cover" style={{ objectPosition: "55% 60%" }} src={withBase("/images/photos/vet-tablet-vitals.webp")} alt="A veterinarian with a golden retriever holding a tablet that shows the Expert Medico vitals master" loading="lazy" />
+            <figcaption className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-teal shadow">EM-Veterinary</figcaption>
+          </figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="float absolute bottom-0 left-1/4 hidden w-56 rounded-xl border border-navy/10 bg-white shadow-xl md:block" src={withBase("/images/product/pharmacy-dashboard.webp")} alt="Pharmacy dashboard" loading="lazy" />
+          <div className="mt-6 grid grid-cols-2 gap-3 md:hidden">
+            <figure className="overflow-hidden rounded-xl border border-navy/10 bg-white shadow-lg">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="block aspect-[4/3] w-full object-cover object-left-top" src={withBase("/images/product/vital-masters.webp")} alt="Expert Medico vitals master" loading="lazy" />
+              <figcaption className="px-3 py-2 text-xs font-semibold text-navy">Vitals master</figcaption>
+            </figure>
+            <figure className="relative overflow-hidden rounded-xl border border-navy/10 bg-white shadow-lg">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="block aspect-[4/3] w-full object-cover" style={{ objectPosition: "55% 55%" }} src={withBase("/images/photos/vet-tablet-vitals.webp")} alt="A veterinarian with a golden retriever holding a tablet" loading="lazy" />
+              <figcaption className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-teal">EM-Veterinary</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      {/* 7b. Dental module (illustrative 3D demo) */}
+      <section data-s="dental" className="relative overflow-hidden bg-navy py-24 text-white md:py-32">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_20%_20%,rgba(13,148,136,.28),transparent_70%)]" aria-hidden />
+        <div className="relative mx-auto max-w-6xl px-6">
+          <div className="dental-head max-w-3xl">
+            <p className="inline-flex items-center gap-2 rounded-full border border-mint/30 bg-mint/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-mint">Dental module · Illustrative demo</p>
+            <h2 className="mt-4 text-3xl font-extrabold md:text-5xl">The tooth chart, in 3D.</h2>
+            <p className="mt-4 text-lg text-white/75">Expert Medico has a Dental edition with tooth and periodontal charts. This interactive 3D view is a demo for this page: turn the upper and lower arches, then tap a tooth to see its FDI number and a sample status.</p>
+          </div>
+          <div className="mt-10">
+            <ToothChart3D />
+          </div>
         </div>
       </section>
 
