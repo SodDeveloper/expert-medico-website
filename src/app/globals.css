@@ -67,3 +67,5 @@ html.lenis, html.lenis body { height: auto; }
 .story-static .walk-ui { display: none; }
 .story-static .tile-edge { animation: none; }
 @media (prefers-reduced-motion: reduce) { .tile-edge { animation: none; } .badge .animate-ping { animation: none; } }
+/* Story: if the scrubbed video cannot draw, hide it so the poster image underneath shows. */
+.chaos-video-blank { opacity: 0; }

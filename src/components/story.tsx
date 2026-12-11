@@ -113,8 +113,46 @@ export function StoryExperience() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    // iOS Safari: a paused video only paints a frame after a seek once it has been played.
+    // Start it muted on the first touch, then pause, so scroll scrubbing shows frames instead of black.
+    const scrubVideo = el.querySelector<HTMLVideoElement>("[data-s=chaos] video");
+    let primed = false;
+    const prime = () => {
+      if (primed || !scrubVideo) return;
+      primed = true;
+      const done = () => { scrubVideo.pause(); };
+      try { const pr = scrubVideo.play(); if (pr && typeof pr.then === "function") pr.then(done).catch(() => { primed = false; }); else done(); } catch { primed = false; }
+    };
+    // Show the video only once it really paints a picture. If the drawn frame is (near) black while the
+    // poster is not, the video is hidden and the poster image underneath stays visible.
+    const frameIsBlank = () => {
+      if (!scrubVideo || !scrubVideo.videoWidth) return true;
+      try {
+        const c = document.createElement("canvas"); c.width = 24; c.height = 14;
+        const g = c.getContext("2d"); if (!g) return false;
+        g.drawImage(scrubVideo, 0, 0, 24, 14);
+        const d = g.getImageData(0, 0, 24, 14).data;
+        let sum = 0; for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+        return sum / (d.length / 4) < 10;
+      } catch { return false; }
+    };
+    const onFrame = () => {
+      if (!scrubVideo) return;
+      if (frameIsBlank()) scrubVideo.classList.add("chaos-video-blank");
+      else { scrubVideo.classList.remove("chaos-video-blank"); scrubVideo.classList.add("chaos-video-ok"); }
+    };
+    if (scrubVideo) {
+      scrubVideo.addEventListener("touchstart", prime, { passive: true });
+      window.addEventListener("touchstart", prime, { passive: true, once: true });
+      scrubVideo.addEventListener("loadeddata", onFrame);
+      scrubVideo.addEventListener("seeked", onFrame);
+      scrubVideo.addEventListener("error", () => scrubVideo.classList.add("chaos-video-blank"));
+    }
+
     const mm = gsap.matchMedia();
-    const ctx = gsap.context(() => {
+    let ctx: gsap.Context;
+    try {
+    ctx = gsap.context(() => {
       /* 0. Intro: logo and headline drift apart, scroll cue fades */
       gsap.timeline({ scrollTrigger: { trigger: "[data-s=intro]", start: "top top", end: "bottom top", scrub: true } })
         .to("[data-s=intro] .intro-title", { yPercent: -40, opacity: 0, ease: "none" }, 0)
@@ -279,6 +317,13 @@ export function StoryExperience() {
       /* Global progress bar */
       gsap.fromTo(".story-progress", { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: true } });
     }, el);
+    } catch {
+      // Animations failed: fall back to the static layout, where every section and image is visible.
+      try { ScrollTrigger.getAll().forEach((t) => t.kill()); } catch {}
+      el.classList.remove("story-js");
+      el.classList.add("story-static");
+      return;
+    }
 
     // Only play looping videos while they are on screen.
     const io = new IntersectionObserver((entries) => entries.forEach((e) => { const v = e.target as HTMLVideoElement; if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }), { threshold: 0.1 });
@@ -287,6 +332,7 @@ export function StoryExperience() {
     const onLoad = () => ScrollTrigger.refresh();
     window.addEventListener("load", onLoad);
     return () => {
+      window.removeEventListener("touchstart", prime);
       window.removeEventListener("load", onLoad);
       io.disconnect();
       ctx.revert();
@@ -325,7 +371,10 @@ export function StoryExperience() {
 
       {/* 1. Chaos: scrubbed video */}
       <section data-s="chaos" className="relative h-[100svh] overflow-hidden bg-black text-white">
-        <video className="absolute inset-0 h-full w-full object-cover" src={withBase("/story/chaos-scrub.mp4")} poster={withBase("/story/chaos-poster.jpg")} muted playsInline preload="auto" aria-label="A crowded clinic reception with paper files piled on the desk" />
+        {/* Poster as a real image underneath, so the scene is never blank if the video cannot draw frames (iOS Safari). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="chaos-poster absolute inset-0 h-full w-full object-cover" src={withBase("/story/chaos-poster.jpg")} alt="" aria-hidden />
+        <video className="chaos-video chaos-video-blank absolute inset-0 h-full w-full object-cover" src={withBase("/story/chaos-scrub.mp4")} poster={withBase("/story/chaos-poster.jpg")} muted playsInline preload="auto" aria-label="A crowded clinic reception with paper files piled on the desk" />
         <div className="chaos-shade absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/20" style={{ opacity: 0.55 }} aria-hidden />
         <div className="relative mx-auto flex h-full max-w-6xl items-end px-6 pb-20 md:items-center md:pb-0">
           <div className="relative w-full max-w-xl">
@@ -501,7 +550,7 @@ export function StoryExperience() {
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-teal">Inside the product</p>
           <h2 className="mt-2 text-3xl font-extrabold text-navy md:text-5xl">Real screens, not mock-ups.</h2>
         </div>
-        <div className="relative mx-auto mt-12 max-w-5xl px-6">
+        <div className="relative mx-auto mt-12 max-w-5xl px-6 md:pb-16">
           <figure className="screen-main overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-2xl shadow-navy/20" style={{ transformOrigin: "50% 100%" }}>
             <div className="flex gap-1.5 border-b border-navy/10 bg-slate-50 px-3 py-2" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-red-300" /><span className="h-2.5 w-2.5 rounded-full bg-amber-300" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-300" /></div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -515,8 +564,13 @@ export function StoryExperience() {
             <figcaption className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-teal shadow">EM-Veterinary</figcaption>
           </figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="float absolute bottom-0 left-1/4 hidden w-56 rounded-xl border border-navy/10 bg-white shadow-xl md:block" src={withBase("/images/product/pharmacy-dashboard.webp")} alt="Pharmacy dashboard" loading="lazy" />
+          <img className="float absolute -bottom-12 left-[6%] z-20 hidden w-72 rounded-xl border border-navy/10 bg-white shadow-2xl shadow-navy/25 md:block" src={withBase("/images/product/pharmacy-dashboard.webp")} alt="Pharmacy dashboard" loading="lazy" />
           <div className="mt-6 grid grid-cols-2 gap-3 md:hidden">
+            <figure className="col-span-2 overflow-hidden rounded-xl border border-navy/10 bg-white shadow-lg">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="block aspect-[1378/522] w-full object-cover" src={withBase("/images/product/pharmacy-dashboard.webp")} alt="Expert Medico pharmacy dashboard" loading="lazy" />
+              <figcaption className="px-3 py-2 text-xs font-semibold text-navy">Pharmacy dashboard</figcaption>
+            </figure>
             <figure className="overflow-hidden rounded-xl border border-navy/10 bg-white shadow-lg">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="block aspect-[4/3] w-full object-cover object-left-top" src={withBase("/images/product/vital-masters.webp")} alt="Expert Medico vitals master" loading="lazy" />

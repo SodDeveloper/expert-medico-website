@@ -185,10 +185,11 @@ export function ToothChart3D() {
         // Labels sit on a curve just outside the arch; the back-end labels step up (upper) or down (lower)
         // so the molars at the ends stay readable and inside the canvas.
         const e = Math.min(i, 15 - i); // 0 = back-most tooth
-        const k = upper ? (e === 0 ? 1.1 : 1.16) : (e === 0 ? 1.42 : e === 1 ? 1.3 : 1.16);
+        const k = upper ? (e === 0 ? 1.1 : e === 2 ? 1.24 : 1.16) : (e === 0 ? 1.42 : e === 1 ? 1.3 : 1.16);
         // Upper back labels step upward; lower back labels step toward the bite gap beside the end molars,
         // because further down puts them outside the bottom of the canvas.
-        const ly = upper ? (e === 0 ? 2.64 : e === 1 ? 2.32 : 2.02) : (e === 0 ? -1.25 : e === 1 ? -1.62 : -1.98);
+        // 15 and 25 (e === 3) step up so they no longer collide with 16 and 26.
+        const ly = upper ? (e === 0 ? 2.64 : e === 1 ? 2.32 : e === 3 ? 2.34 : 2.02) : (e === 0 ? -1.25 : e === 1 ? -1.62 : -1.98);
         sp.position.set(cx * k, ly, cz * k);
         sp.renderOrder = 10;
         root.add(sp);
@@ -358,12 +359,19 @@ export function ToothChart3D() {
             Drag to rotate · tap a tooth
           </div>
           {hov && hover && (
-            <div className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[120%] rounded-xl border border-white/20 bg-navy/80 px-3 py-2 text-xs text-white shadow-xl backdrop-blur" style={{ left: hover.x, top: hover.y }}>
+            <div className="pointer-events-none absolute z-10 hidden lg:block -translate-x-1/2 -translate-y-[120%] rounded-xl border border-white/20 bg-navy/80 px-3 py-2 text-xs text-white shadow-xl backdrop-blur" style={{ left: hover.x, top: hover.y }}>
               <span className="font-bold">Tooth {hov.n}</span> · {hov.q} {hov.t.toLowerCase()}
               <span className="ml-2 inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full" style={{ background: hov.s.color }} />{hov.s.label}</span>
             </div>
           )}
         </div>
+        {hov && hover && (
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border border-white/15 bg-navy/60 px-4 py-2.5 text-center text-sm text-white backdrop-blur lg:hidden" aria-live="polite">
+            <span className="font-bold">Tooth {hov.n}</span>
+            <span className="text-white/75">· {hov.q} {hov.t.toLowerCase()}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-xs font-semibold"><span className="h-2 w-2 rounded-full" style={{ background: hov.s.color }} />{hov.s.label}</span>
+          </div>
+        )}
       </div>
       <div className="lg:col-span-4">
         <div className="rounded-3xl border border-white/15 bg-white/5 p-5 backdrop-blur md:p-6">
